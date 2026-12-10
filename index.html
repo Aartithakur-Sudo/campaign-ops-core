@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign Ops Core</title>
+<meta name="claude:search" content="A one-page reference blog that explains how a programmatic ad campaign is run, stage by stage, from media plan to billing. It is drawn like a transit route map with eight stations, followed by a daily note, a feature post, a page per stage and cross-cutting topics. Also called an ad ops field guide or campaign operations notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm field guide written by someone who has run the campaigns.
+   IDEA: a transit route map; every campaign travels the same line, stop by stop.
+   PICTURE: the 8-stop route drawn large, with the stops where problems start marked.
+   COLOUR and TYPE: survey map card; sea, land, contour brown, route magenta. Overpass.
+   LAYOUT: map full width up top, legend panel beside it, then reading bands. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--ink:light-dark(#13242e,#e6eef0);--soft:light-dark(#4b5d66,#9fb4bd);--brown:light-dark(#a8551b,#e08a4c);--route:#d6127e;--card:light-dark(#ffffff,#132a35);--line:light-dark(#dfe3d6,#1f3a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:21px}
+p{max-width:68ch}a{color:var(--route)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:18px;align-items:center;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;margin-right:auto;color:var(--ink);text-decoration:none}
+.brand i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--route);margin-right:8px;font-style:normal}
+.nav{display:flex;gap:16px;font-size:15px}.nav a{flex:none;color:var(--soft);text-decoration:none;white-space:nowrap}.nav a:hover{color:var(--route)}
+@media(max-width:600px){.nav{width:100%;overflow-x:auto}}
+</style>
+<header class="top"><div class="wrap">
+<a class="brand" href="#top"><i></i>Campaign Ops Core</a>
+<nav class="nav scroll"><a href="#note">Latest note</a><a href="#feature">Feature</a><a href="#stops">The 8 stops</a><a href="#cross">Across every stop</a><a href="#next">Next notes</a></nav>
+</div></header>
+
+<style>
+.hero{background:var(--sea)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.hero h1{font-size:clamp(34px,4.6vw,52px)}
+.legend{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 10px 30px rgba(19,36,46,.12)}
+.legend p{font-size:16px;color:var(--soft)}
+.key{display:grid;gap:8px;margin-top:14px;font-size:15px}.key span{display:flex;gap:10px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--route);background:var(--card);flex:none}
+.dot.warn{border-color:var(--brown);background:var(--brown)}.dot.look{background:var(--route)}
+#map{overflow:hidden;min-height:420px;background:var(--bg);border-radius:14px;box-shadow:0 10px 30px rgba(19,36,46,.12)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}#map{min-height:560px}}
+</style>
+<section class="band hero" id="top"><div class="wrap">
+<div>
+<h1>How a programmatic campaign actually runs, one stop at a time</h1>
+<div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Route map of the eight campaign stages from media plan to billing"></svg></div>
+</div>
+<aside class="legend">
+<h3>Map legend</h3>
+<p>Every campaign rides the same line, from the media plan to the invoice. I've worked every stop on it. These are my notes from the field, one stop at a time.</p>
+<div class="key">
+<span><b class="dot"></b>A stop on the line</span>
+<span><b class="dot warn"></b>Where most problems start</span>
+<span><b class="dot look"></b>Where everyone looks</span>
+</div>
+<p style="margin-top:18px">By <b style="color:var(--ink)">Aarti Thakur</b>, Programmatic Campaign Manager and AdTech trainer, Bengaluru. Examples here are fictional and kept at framework level.</p>
+</aside>
+</div></section>
+
+<style>
+.note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start;background:var(--card);border-radius:14px;padding:28px;border:1px solid var(--line)}
+.day{font-weight:800;font-size:44px;line-height:1;color:var(--route)}.day small{display:block;font-size:14px;color:var(--soft);font-weight:600;margin-top:6px}
+.rule{font-weight:800;font-size:19px;margin-top:10px}
+@media(max-width:600px){.note{grid-template-columns:1fr}}
+</style>
+<section class="band" id="note"><div class="wrap">
+<h2>Latest note</h2>
+<div class="note">
+<div class="day">01<small>Note one</small></div>
+<div>
+<h3>The IO is the source of truth</h3>
+<p>Every number that ends up in the DSP should be traceable to the signed insertion order: budget per line, flight dates, rate, geo, audience. When the IO changes and the platform doesn't, nobody notices on day one. You notice at billing, when delivered and contracted stop matching.</p>
+<p>The habit: build from the IO open on screen, never from memory or an old tracker. And when a revised IO lands, the first job is updating every line it touches.</p>
+<div class="rule">Rule: if it isn't in the IO, it isn't in the setup.</div>
+</div>
+</div>
+</div></section>
+
+<style>
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.big div{background:var(--sea);border-radius:12px;padding:16px}.big b{display:block;font-size:clamp(28px,3vw,38px);line-height:1}.big span{font-size:14px;color:var(--soft)}
+.rules{background:var(--ink);color:var(--bg);border-radius:14px;padding:24px}.rules li{margin-bottom:10px}
+@media(max-width:900px){.feat{grid-template-columns:1fr}}
+</style>
+<section class="band" id="feature" style="background:var(--card)"><div class="wrap">
+<h2>Feature: a bad CPA almost never starts with the trader</h2>
+<div class="feat">
+<div>
+<p>When a CPA looks bad, everyone looks at delivery and pacing. That's where the number shows up. But the cause is often sitting three stops earlier, in setup: wrong geos, wrong postal codes, the wrong audience on a line, the wrong creative live, or a budget that doesn't match the IO.</p>
+<p>Optimization can't fix a line that was built wrong. It can only spend on it more carefully. So before touching bids, I check that the line is the line the IO paid for.</p>
+<div class="big">
+<div><b>5</b><span>fields to check against the IO</span></div>
+<div><b>3</b><span>sources to compare: IO, DSP, tracker</span></div>
+<div><b>1</b><span>second person to QA before launch</span></div>
+</div>
+<div class="rules"><h3>Design rules</h3><ol>
+<li><b>Build from the IO,</b> not from memory.</li>
+<li><b>Someone other than the builder QAs</b> every line.</li>
+<li><b>Fire a test pixel</b> before launch, every time.</li>
+<li><b>Diagnose setup first,</b> then optimize.</li>
+</ol></div>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Setup mistake</th><th>What you see later</th><th>Stop that should catch it</th></tr></thead>
+<tbody id="symptoms"></tbody>
+</table>
+<p style="font-size:14px;color:var(--soft)">Illustrative patterns from campaign work, not data from any one client.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;border-top:6px solid var(--route)}
+.stop.warn{border-top-color:var(--brown)}
+.stop .n{font-weight:800;color:var(--route)}.stop.warn .n{color:var(--brown)}
+.stop dl{margin:10px 0 0;display:grid;gap:8px;font-size:15px}.stop dt{font-weight:800;font-size:13px;color:var(--soft)}.stop dd{margin:0}
+@media(max-width:700px){.stops{grid-template-columns:1fr}}
+</style>
+<section class="band" id="stops"><div class="wrap">
+<h2>The 8 stops</h2>
+<p>Each stop has what happens there, the decision that matters, the mistake I see most, and the rule I'd hand a new teammate.</p>
+<div class="stops" id="stopgrid"></div>
+</div></section>
+
+<style>
+.cross{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cross div{background:var(--sea);border-radius:12px;padding:18px}.cross b{display:block;font-size:17px;margin-bottom:6px}.cross span{font-size:15px;color:var(--soft)}
+@media(max-width:900px){.cross{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.cross{grid-template-columns:1fr}}
+</style>
+<section class="band" id="cross" style="background:var(--card)"><div class="wrap">
+<h2>Across every stop</h2>
+<p>Some topics don't live at one stop. They run under the whole line.</p>
+<div class="cross" id="crossgrid"></div>
+</div></section>
+
+<style>
+.next{display:grid;gap:0;background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.next div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}.next div:last-child{border:0}
+.next b{color:var(--route);white-space:nowrap}
+footer{padding:32px max(5vw,16px);background:var(--ink);color:var(--bg);font-size:15px}footer p{margin:0 auto;max-width:1240px}
+</style>
+<section class="band" id="next"><div class="wrap">
+<h2>Next notes</h2>
+<p>Notes I'm writing next. Tell me on LinkedIn which stop you want covered.</p>
+<div class="next" id="nextlist"></div>
+</div></section>
+
+<footer><p>Campaign Ops Core · written by Aarti Thakur · Bengaluru · all examples are fictional and framework-level.</p></footer>
+
+<script>
+{
+const S=[
+ {n:'Media plan',w:0,what:'Budget, flight, channels, audiences and the KPI each line is judged on.',dec:'One KPI per line. Reach lines and conversion lines are judged differently.',mis:'Lines with no agreed KPI, so nobody knows what "good" looks like.',rule:'Every line knows what it is for.'},
+ {n:'Insertion order',w:0,what:'The signed contract: budget per line, rates, dates, geo and audience definitions.',dec:'What exactly was bought, line by line.',mis:'A revised IO that never reaches the platform.',rule:'If it isn\'t in the IO, it isn\'t in the setup.'},
+ {n:'Creatives & tags',w:1,what:'Sizes, specs, landing pages, click trackers, third-party tags and pixels.',dec:'Which creative runs on which line, with which tracking.',mis:'Wrong landing page or a conversion pixel that never fires.',rule:'Test every tag before it touches a line.'},
+ {n:'DSP setup',w:1,what:'Each line item built: budget, bid, audience, geo and postal codes, frequency, brand safety.',dec:'Audience and geo, because they decide who you pay for.',mis:'Wrong geos, wrong postal codes, overlapping audiences.',rule:'Build from the IO open on screen.'},
+ {n:'QA & launch',w:1,what:'A second person checks every field against the IO, fires a test pixel, then launches.',dec:'Launch only when every check passes.',mis:'The builder QAs their own work.',rule:'Four eyes on every line.'},
+ {n:'Delivery & pacing',w:2,what:'The daily look: what didn\'t deliver, what\'s off pace, what\'s below margin.',dec:'Which lever to pull: placements, frequency, bids, audience tiers, creative, supply.',mis:'Changing five things at once, so nobody knows what worked.',rule:'One change per line per week.'},
+ {n:'Reporting',w:0,what:'Pulling delivery and results into the view the client or team needs.',dec:'What the numbers mean, not just what they are.',mis:'Hours spent building the report, minutes reading it.',rule:'Automate the pull. Spend the time on the why.'},
+ {n:'Billing',w:0,what:'Reconciling delivered vs contracted vs invoiced, and first- vs third-party counts.',dec:'Which numbers you bill on, agreed up front.',mis:'Discrepancies found at month end instead of week one.',rule:'Agree the discrepancy threshold before launch.'}
+];
+const X=[['Measurement','Which numbers you trust, and why first- and third-party counts differ.'],['Brand safety','Where ads must never appear, set on every line.'],['Privacy & identity','Consent, cookies and IDs that decide who can be reached.'],['Ad fraud','Invalid traffic that spends budget and delivers nothing.'],['Automation','Scripts that do the checking so people do the thinking.']];
+const SY=[['Wrong geo or postal codes','Spend in places with no stores or no sales; CPA rises in some regions','DSP setup, QA & launch'],['Wrong audience on a line','High CTR, low CVR; clicks from people who won\'t buy','DSP setup, QA & launch'],['Wrong creative or landing page','Normal clicks, near-zero conversions','Creatives & tags'],['Pixel not firing','Conversions show zero while sales come in','Creatives & tags'],['Budget doesn\'t match IO','Over- or under-delivery found at billing','Insertion order, QA & launch']];
+const N=[['Next','Five fields I check against every IO'],['Next','Cutting CPA without moving budget'],['Next','Three questions to answer before 10 am'],['Next','Is that data fee worth it? Break-even math'],['Next','Why the builder shouldn\'t QA their own line'],['Next','Automate the boring part, keep the judgment']];
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('stopgrid').innerHTML=S.map((s,i)=>`<article class="stop${s.w===1?' warn':''}"><div class="n">Stop ${i+1}</div><h3>${esc(s.n)}</h3><p style="margin:0">${esc(s.what)}</p><dl><dt>The decision that matters</dt><dd>${esc(s.dec)}</dd><dt>Most common mistake</dt><dd>${esc(s.mis)}</dd><dt>Rule</dt><dd><b>${esc(s.rule)}</b></dd></dl></article>`).join('');
+document.getElementById('crossgrid').innerHTML=X.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('');
+document.getElementById('symptoms').innerHTML=SY.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('nextlist').innerHTML=N.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
+const s=document.getElementById('mapsvg');
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const narrow=W<560;
+ const pts=S.map((_,i)=>{if(narrow){return[W*0.22,40+i*(H-80)/7]}const row=i<4?0:1,col=row?7-i:i;return[80+col*(W-80-80-H*0.24)/3,row?H*0.74:H*0.26]});
+ let d='M'+pts.map(p=>p.join(',')).join(' L');
+ if(!narrow){const a=pts[3],b=pts[4],r=(b[1]-a[1])/2;d='M'+pts.slice(0,4).map(p=>p.join(',')).join(' L')+` A${r},${r} 0 0 1 ${b[0]},${b[1]} L`+pts.slice(4).map(p=>p.join(',')).join(' L')}
+ const contours=[0.2,0.45,0.7].map((k,i)=>`<ellipse cx="${W*0.78}" cy="${H*0.5}" rx="${W*k*0.45}" ry="${H*k*0.7}" fill="none" stroke="var(--brown)" stroke-opacity=".18" stroke-width="1.2"/>`).join('');
+ const st=pts.map((p,i)=>{const w=S[i].w,f=w===1?'var(--brown)':w===2?'var(--route)':'var(--card)',sc=w===1?'var(--brown)':'var(--route)';
+  const lx=narrow?p[0]+26:p[0],ly=narrow?p[1]+6:(i<4?p[1]-46:p[1]+40),anc=narrow?'start':'middle';
+  const tag=w===1?'problems start here':w===2?'everyone looks here':'';
+  return `<circle cx="${p[0]}" cy="${p[1]+3}" r="15" fill="#13242e" opacity=".15"/><circle cx="${p[0]}" cy="${p[1]}" r="14" fill="${f}" stroke="${sc}" stroke-width="5"/><text x="${lx}" y="${ly}" text-anchor="${anc}" font-weight="800" font-size="${narrow?15:16}" fill="var(--ink)">${i+1}. ${esc(S[i].n)}</text>${tag?`<text x="${lx}" y="${ly+(narrow?18:18)}" text-anchor="${anc}" font-size="13" fill="${w===1?'var(--brown)':'var(--route)'}">${tag}</text>`:''}`}).join('');
+ s.innerHTML=`${narrow?'':contours}<path d="${d}" fill="none" stroke="var(--route)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 10"/>${st}`};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+</body>
+</html>
